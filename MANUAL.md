@@ -6,7 +6,7 @@ Arquivos na nuvem da conta Vetorial ID. Android.
 
 ## Onde fica cada coisa
 - `app/`: interface. `android/`: nativo. O servidor guarda em `servidor/src/drive/` (R2).
-- O Drive em nuvem segue a regra antiga de plano (diferente do Vortex, que é grátis).
+- O Drive em nuvem segue a regra antiga de plano (diferente do RoyalHub, que é grátis).
 
 ## Padrão da suíte (vale para este app)
 - `novidades.ts` / `Novidades.kt`: tela "O que há de novo"; `apresentacao.ts`: tour e termos (`VERSAO_DOS_TERMOS`).
@@ -26,4 +26,5 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-11 | Lote 1 da auditoria: APK de release (não debuggable) assinado com a mesma chave; nome de arquivo saneado no nativo (sem `../`); baixar não abre o arquivo sozinho; teto de 200 MB no download web em memória com aviso; atualizador só aceita `github.com/tonysantquees95-code/vetorial-drive/releases/download/.../VetorialDrive.apk` com SHA-256 obrigatório, teto de 512 MB e rehash antes de instalar; regra anti-`assembleDebug` no teste de segurança; textos Vortex → RoyalHub (termos v2) | `.github/workflows/app.yml`, `android/src/DriveNativo.java`, `app/src/usarNuvem.ts`, `app/src/api.ts`, `app/src/atualizacao.ts`, `app/teste/seguranca.test.mjs` |
 | 2026-11-27 | Manual criado | `MANUAL.md` |

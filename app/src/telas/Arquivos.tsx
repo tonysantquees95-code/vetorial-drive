@@ -42,7 +42,7 @@ export function Arquivos({ nuvem, aoEnviar }: { nuvem: Nuvem; aoEnviar: () => vo
             <div className="min-w-0 flex-1">
               <div className="text-xs uppercase tracking-[0.18em] text-suave">Espaço</div>
               <div className="num text-lg font-bold [overflow-wrap:anywhere]">{tamanho(dados.usado)} <span className="text-sm font-normal text-suave">de {tamanho(dados.cota)}</span></div>
-              <p className="mt-1 text-xs text-suave">Arquivos de até {tamanho(dados.maxArquivo)}. Só você vê o que está aqui; o Vortex usa estes mesmos arquivos.</p>
+              <p className="mt-1 text-xs text-suave">Arquivos de até {tamanho(dados.maxArquivo)}. Só você vê o que está aqui; o RoyalHub usa estes mesmos arquivos.</p>
             </div>
           </div>
         </Cartao>
