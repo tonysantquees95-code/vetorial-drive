@@ -89,14 +89,15 @@ jobs:
         working-directory: app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
       # A chave de assinatura fica guardada (cifrada) no servidor da Vênus: cada versão instala por cima da anterior.
+      # APK de release (não debuggable), assinado depois com a mesma chave permanente: instala por cima do anterior.
       - name: Assinar o APK
-        run: bash .github/assinar-apk.sh app/android/app/build/outputs/apk/debug/app-debug.apk
+        run: bash .github/assinar-apk.sh app/android/app/build/outputs/apk/release/app-release-unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
           name: drive-android
-          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
 
   publicar:
@@ -116,5 +117,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp pacote/app-debug.apk pacote/VetorialDrive.apk
+          cp pacote/app-release-unsigned.apk pacote/VetorialDrive.apk
           gh release create "1.${{ github.run_number }}" pacote/VetorialDrive.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Vetorial Drive 1.${{ github.run_number }}" --notes "VetorialDrive.apk (Android)."
