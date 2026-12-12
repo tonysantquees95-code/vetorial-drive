@@ -3,6 +3,8 @@ export const SERVIDOR = "https://venus-servidor.tonysantquees95.workers.dev";
 export interface Arquivo { pasta: string; nome: string; bytes: number; atualizado: number }
 export interface Lista { arquivos: Arquivo[]; usado: number; cota: number; maxArquivo: number }
 export type Progresso = (feito: number, total: number) => void;
+/** Teto do download web em memória (o arquivo inteiro vira um Blob na aba). */
+export const LIMITE_DOWNLOAD_WEB = 200 * 1024 * 1024;
 export class ErroDrive extends Error { constructor(m: string, public status = 0, public codigo = "") { super(m); } }
 
 const CHAVE = "vetorial-drive-conta";
@@ -63,15 +65,24 @@ export class Drive {
     }
   }
 
-  /** Baixa o arquivo inteiro para a memória (para arquivos pequenos e para o navegador); arquivos grandes no Android usam o plugin nativo. */
+  /** Baixa o arquivo inteiro para a memória (só navegador e arquivo pequeno); arquivos grandes no Android usam o plugin nativo.
+   *  Tem teto: passar dele derrubaria a aba, então o download é interrompido com aviso. */
   async baixarComoBlob(a: Arquivo, p: Progresso, parar: AbortSignal): Promise<Blob> {
+    if (a.bytes > LIMITE_DOWNLOAD_WEB) throw new ErroDrive(`Este arquivo é grande demais para baixar pelo navegador (limite de ${Math.round(LIMITE_DOWNLOAD_WEB / 1024 / 1024)} MB aqui). Baixe pelo app do Android, que salva direto em Downloads.`);
     const r = await rede(() => fetch(`${SERVIDOR}/drive/arquivo/${encodeURIComponent(a.pasta + "/" + a.nome)}`, { headers: this.cab(), signal: parar }));
     if (!r.ok) await ler(r);
     const total = Number(r.headers.get("content-length")) || a.bytes;
+    if (total > LIMITE_DOWNLOAD_WEB) throw new ErroDrive("Este arquivo é grande demais para baixar pelo navegador. Baixe pelo app do Android, que salva direto em Downloads.");
     if (!r.body) return r.blob();
     const leitor = r.body.getReader(), partes: Uint8Array[] = [];
     let feito = 0;
-    for (;;) { const { done, value } = await leitor.read(); if (done) break; partes.push(value); feito += value.length; p(feito, total); }
+    for (;;) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      feito += value.length;
+      if (feito > LIMITE_DOWNLOAD_WEB) { await leitor.cancel().catch(() => undefined); throw new ErroDrive("Este arquivo é grande demais para baixar pelo navegador. Baixe pelo app do Android, que salva direto em Downloads."); }
+      partes.push(value); p(feito, total);
+    }
     return new Blob(partes as BlobPart[], { type: "application/octet-stream" });
   }
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Drive, ErroDrive, type Arquivo, type Conta, type Lista } from "./api";
+import { Drive, ErroDrive, LIMITE_DOWNLOAD_WEB, type Arquivo, type Conta, type Lista } from "./api";
 import { nomeLimpo, pastaLimpa, pastaSugerida, tamanho } from "./formato";
-import { abrirNoAndroid, baixarNoAndroid, cancelarNoAndroid, noAndroid } from "./nativo";
+import { baixarNoAndroid, cancelarNoAndroid, noAndroid } from "./nativo";
 
 export interface Andamento { acao: "Enviando" | "Baixando"; nome: string; feito: number; total: number }
 export const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -51,13 +51,15 @@ export function usarNuvem(conta: Conta, aoSair: () => void) {
     try {
       const p = (f: number, t: number) => setAnd({ acao: "Baixando", nome: a.nome, feito: f, total: t });
       if (noAndroid()) {
-        const uri = await baixarNoAndroid(conta.token, a, p);
-        setAviso({ tom: "ok", texto: `“${a.nome}” salvo em Downloads/VetorialDrive.` });
-        void abrirNoAndroid(uri, a.nome).catch(() => {});
+        await baixarNoAndroid(conta.token, a, p);
+        // não abre o arquivo sozinho (principalmente APK/HTML): quem decide abrir é a pessoa, em Downloads
+        setAviso({ tom: "ok", texto: `“${a.nome}” salvo em Downloads/VetorialDrive. Abra pela pasta Downloads quando quiser.` });
+      } else if (a.bytes > LIMITE_DOWNLOAD_WEB) {
+        setAviso({ tom: "erro", texto: `“${a.nome}” tem ${tamanho(a.bytes)} e é grande demais para baixar pelo navegador (limite de ${tamanho(LIMITE_DOWNLOAD_WEB)} aqui). Baixe pelo app do Android, que salva direto em Downloads.` });
       } else {
         const blob = await drive.baixarComoBlob(a, p, parar.current.signal);
         const u = URL.createObjectURL(blob), l = document.createElement("a");
-        l.href = u; l.download = a.nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+        l.href = u; l.download = nomeLimpo(a.nome) || "arquivo"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
         setAviso({ tom: "ok", texto: `“${a.nome}” baixado.` });
       }
     } catch (e) { setAviso({ tom: "erro", texto: msg(e) }); } finally { setAnd(null); }
