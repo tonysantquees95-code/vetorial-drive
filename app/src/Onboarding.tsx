@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { aceitarTermos, marcarTourVisto, PERMISSOES, TERMOS, TOUR } from "./apresentacao";
-import { marcarVisto, ROTULO, ultimoId, type Novidade } from "./novidades";
+import { marcarVisto, ultimoId, type Novidade } from "./novidades";
+import { TelaNovidades } from "./vetorial-kit/react.tsx";
 import { Icone } from "./icones";
 import { Botao, Cartao, Logo } from "./ui";
 
@@ -83,21 +84,7 @@ export function Termos({ aoAceitar, aoVoltar, aoFechar }: { aoAceitar?: () => vo
   );
 }
 
-/** "O que há de novo": aparece depois que a pessoa atualiza o app. */
+/** "O que há de novo": aparece depois que a pessoa atualiza o app (tela comum do vetorial-kit). */
 export function Novidades({ itens, aoFechar, versao }: { itens: Novidade[]; aoFechar: () => void; versao?: string }) {
-  const fechar = () => { marcarVisto(ultimoId()); aoFechar(); };
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-label="O que há de novo">
-      <Cartao className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col gap-3 !bg-painel">
-        <div><h2 className="text-xl font-black">O que há de novo</h2><p className="text-xs text-suave">{versao ? `Drive ${versao} · ` : ""}o que mudou desde a última vez que você abriu</p></div>
-        <ul className="rolagem min-h-0 flex-1 space-y-3 overflow-y-auto">{itens.map((n) => (
-          <li key={n.id} className="rounded-xl border border-borda p-3">
-            <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-neon/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-neon">{ROTULO[n.tipo]}</span><b className="min-w-0 [overflow-wrap:anywhere]">{n.titulo}</b></div>
-            <p className="mt-1 text-sm text-texto/80">{n.texto}</p>
-          </li>
-        ))}</ul>
-        <Botao variante="primario" onClick={fechar}>Entendi</Botao>
-      </Cartao>
-    </div>
-  );
+  return <TelaNovidades itens={itens} versao={versao ? `Drive ${versao}` : undefined} aoFechar={() => { marcarVisto(ultimoId()); aoFechar(); }} />;
 }
