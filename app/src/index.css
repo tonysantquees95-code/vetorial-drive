@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./vetorial-kit/tema.css";
 @theme {
   --color-fundo: #05030b;
   --color-painel: #0c0918;
@@ -34,3 +35,16 @@ html[data-botoes="contorno"] .btn-primario:hover { background: color-mix(in srgb
 @keyframes vivo { 0%, 100% { transform: scale(0.97); } 50% { transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .logo-vivo { animation: none; } }
 .barra-feita { transition: width .25s ease; }
+
+/* vetorial-kit: as caixas comuns da suíte seguem o tema escolhido no Vetorial Drive */
+:root {
+  --vk-fundo: var(--color-fundo);
+  --vk-painel: var(--color-painel);
+  --vk-texto: var(--color-texto);
+  --vk-suave: var(--color-suave);
+  --vk-borda: var(--color-borda);
+  --vk-destaque: var(--color-neon);
+  --vk-sobre-destaque: var(--color-fundo);
+  --vk-ok: var(--color-ok);
+  --vk-melhoria: var(--color-magenta);
+}
